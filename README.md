@@ -93,6 +93,7 @@ docker-compose up --build
 - **API Gateway**: http://localhost:8080
 - **Eureka Dashboard**: http://localhost:8761
 - **Kafka UI**: http://localhost:8082
+- **LLM Agent API**: http://localhost:5001
 
 ### 4. Create Your First Task
 ```bash

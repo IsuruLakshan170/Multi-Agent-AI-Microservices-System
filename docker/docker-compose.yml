@@ -53,6 +53,28 @@ services:
       timeout: 10s
       retries: 5
 
+  # Python LLM Agent
+  python-llm-agent:
+    build: ./services/python-llm-agent
+    ports:
+      - "5001:5001"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - OLLAMA_MODEL=llama2
+    networks:
+      - ai-microservices
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
   # Kafka Message Broker
   zookeeper:
     image: confluentinc/cp-zookeeper:7.4.0

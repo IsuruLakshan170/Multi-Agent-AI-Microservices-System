@@ -26,6 +26,7 @@ echo ""
 check_service "eureka" "http://localhost:8761/actuator/health" "Eureka Server"
 check_service "gateway" "http://localhost:8080/actuator/health" "API Gateway"
 check_service "orchestrator" "http://localhost:8081/actuator/health" "Orchestrator"
+check_service "llm-agent" "http://localhost:5001/health" "Python LLM Agent"
 
 echo ""
 echo "🔍 Detailed Status:"

@@ -5,10 +5,24 @@
 echo "🚀 Starting Multi-Agent AI Microservices System..."
 echo "=================================================="
 
-# Check if Docker is running
-if ! docker info > /dev/null 2>&1; then
-    echo "❌ Docker is not running. Please start Docker first."
+# Check if Ollama is installed and running
+if ! command -v ollama &> /dev/null; then
+    echo "❌ Ollama is not installed. Please install from https://ollama.ai"
+    echo "   After installation, run: ollama pull llama2"
     exit 1
+fi
+
+# Check if Ollama service is running
+if ! curl -f http://localhost:11434/api/tags > /dev/null 2>&1; then
+    echo "⚠️  Ollama service is not running. Starting it..."
+    ollama serve &
+    sleep 5
+fi
+
+# Check if llama2 model is available
+if ! ollama list | grep -q llama2; then
+    echo "📥 Pulling llama2 model (this may take a few minutes)..."
+    ollama pull llama2
 fi
 
 # Check if docker-compose exists
@@ -58,19 +72,19 @@ while ! curl -f http://localhost:8080/actuator/health > /dev/null 2>&1; do
 done
 echo " ✅ API Gateway is ready"
 
-# Wait for Orchestrator
-echo "Waiting for Orchestrator..."
+# Wait for Python LLM Agent
+echo "Waiting for Python LLM Agent..."
 counter=0
-while ! curl -f http://localhost:8081/actuator/health > /dev/null 2>&1; do
+while ! curl -f http://localhost:5001/health > /dev/null 2>&1; do
     if [ $counter -ge 30 ]; then
-        echo "❌ Orchestrator failed to start within 30 seconds"
+        echo "❌ Python LLM Agent failed to start within 30 seconds"
         exit 1
     fi
     counter=$((counter + 5))
     sleep 5
     echo -n "."
 done
-echo " ✅ Orchestrator is ready"
+echo " ✅ Python LLM Agent is ready"
 
 echo ""
 echo "🎉 All core services are running!"
@@ -80,6 +94,7 @@ echo "   React UI:        http://localhost:3000"
 echo "   API Gateway:     http://localhost:8080"
 echo "   Eureka Dashboard: http://localhost:8761"
 echo "   Kafka UI:        http://localhost:8082"
+echo "   LLM Agent API:   http://localhost:5001"
 echo ""
 echo "📊 System Health:"
 echo "   API Health:      http://localhost:8080/actuator/health"
